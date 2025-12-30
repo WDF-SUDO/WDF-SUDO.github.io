@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家乡-学校地图空间分析</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        
+        #mapContainer {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 信息面板样式 */
+        .info-panel {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            max-width: 300px;
+        }
+        
+        .info-panel h3 {
+            margin: 0 0 10px 0;
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+            padding-bottom: 5px;
+        }
+        
+        .info-panel p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .distance-result {
+            background: #f0f9ff;
+            padding: 8px;
+            border-radius: 4px;
+            border-left: 4px solid #1890ff;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        /* 图例样式 */
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border-radius: 3px;
+        }
+    </style>
+    <!-- 高德地图安全配置 -->
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: "53e16a0f6fcf5a860e96f5f2e4957b36", // 你的安全密钥
+        };
+    </script>
+    <!-- 【关键修改】加载基础地图+所需控件插件 -->
+    <script src="https://webapi.amap.com/maps?v=2.0&key=b152f54d7fb0ca89ac3df9561082d25f&plugin=AMap.Scale,AMap.ToolBar,AMap.MapType"></script>
+    <script src="https://webapi.amap.com/ui/1.1/main.js?v=1.1.1"></script>
+</head>
+<body>
+    <!-- 信息面板 -->
+    <div class="info-panel">
+        <h3>空间分析结果</h3>
+        <p><strong>家乡：</strong>贵阳市中心</p>
+        <p><strong>学校：</strong>西南林业大学（昆明）</p>
+        <div class="distance-result">
+            <p id="distanceResult">计算中...</p>
+        </div>
+        <p><strong>空间关系：</strong></p>
+        <ul style="margin: 5px 0; padding-left: 20px; font-size: 13px;">
+            <li>点与点：分离关系</li>
+            <li>线与点：相交关系</li>
+            <li>面与点：包含关系</li>
+            <li>方位：贵阳位于昆明的东北方向</li>
+        </ul>
+    </div>
+    
+    <!-- 图例 -->
+    <div class="legend">
+        <h4 style="margin: 0 0 8px 0;">图例</h4>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #1890ff;"></div>
+            <span>家乡（贵阳）</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #52c41a;"></div>
+            <span>学校（西南林大）</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="border: 2px dashed #ff4d4f;"></div>
+            <span>连接线</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: rgba(255, 193, 7, 0.3); border: 1px solid #faad14;"></div>
+            <span>缓冲区（500米）</span>
+        </div>
+    </div>
+    
+    <!-- 地图容器 -->
+    <div id="mapContainer"></div>
+    
+    <script>
+        // 等待页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. 配置地点信息
+            const hometown = {
+                name: "贵州贵阳",
+                center: [106.713478, 26.578342],
+                intro: "贵州省省会，中国避暑之都"
+            };
+            
+            const school = {
+                name: "西南林业大学",
+                center: [102.7301, 25.0450],
+                intro: "云南省重点高校，位于昆明"
+            };
+            
+            // 2. 计算中间点作为地图中心
+            const mapCenter = [
+                (hometown.center[0] + school.center[0]) / 2,
+                (hometown.center[1] + school.center[1]) / 2
+            ];
+            
+            // 3. 初始化地图
+            const map = new AMap.Map('mapContainer', {
+                center: mapCenter,
+                zoom: 7, // 增大缩放级别
+                viewMode: '3D',
+                pitch: 40, // 添加俯仰角度
+                rotation: 0
+            });
+            
+            // 4. 添加基础图层
+            const satelliteLayer = new AMap.TileLayer.Satellite();
+            const roadLayer = new AMap.TileLayer.RoadNet();
+            
+            map.add(satelliteLayer);
+            map.add(roadLayer);
+            
+            // 5. 添加地图控件（现在插件已加载，可正常创建）
+            map.addControl(new AMap.Scale());
+            map.addControl(new AMap.ToolBar({ position: 'rightBottom' }));
+            map.addControl(new AMap.MapType());
+            
+            // 6. 手动实现距离计算（Haversine公式，不依赖高德工具类）
+            function calculateDistance() {
+                const [lon1, lat1] = hometown.center;
+                const [lon2, lat2] = school.center;
+                
+                // 转弧度
+                const radLat1 = Math.PI * lat1 / 180;
+                const radLat2 = Math.PI * lat2 / 180;
+                const radLon1 = Math.PI * lon1 / 180;
+                const radLon2 = Math.PI * lon2 / 180;
+                
+                // 计算差值
+                const a = radLat1 - radLat2;
+                const b = radLon1 - radLon2;
+                
+                // 计算距离（地球半径6371000米）
+                let s = 2 * Math.asin(Math.sqrt(
+                    Math.pow(Math.sin(a/2), 2) + 
+                    Math.cos(radLat1) * Math.cos(radLat2) * 
+                    Math.pow(Math.sin(b/2), 2)
+                ));
+                s = s * 6371000; 
+                const km = (s / 1000).toFixed(2); 
+                
+                // 更新页面显示
+                document.getElementById('distanceResult').innerHTML = 
+                    `直线距离：${km} 公里<br>驾车距离：约${(km * 1.3).toFixed(2)} 公里`;
+                return km;
+            }
+            
+            // 7. 添加家乡标记（贵阳）
+            const hometownMarker = new AMap.Marker({
+                position: hometown.center,
+                icon: new AMap.Icon({
+                    size: new AMap.Size(40, 40),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png',
+                    imageSize: new AMap.Size(40, 40)
+                }),
+                title: hometown.name,
+                offset: new AMap.Pixel(-20, -40)
+            });
+            
+            const hometownLabel = new AMap.Text({
+                position: hometown.center,
+                text: hometown.name,
+                style: {
+                    'padding': '4px 10px',
+                    'background-color': '#1890ff',
+                    'border': '1px solid #096dd9',
+                    'border-radius': '4px',
+                    'color': 'white',
+                    'font-size': '14px',
+                    'font-weight': 'bold'
+                },
+                offset: new AMap.Pixel(0, 15)
+            });
+            
+            // 8. 添加学校标记（西南林大）
+            const schoolMarker = new AMap.Marker({
+                position: school.center,
+                icon: new AMap.Icon({
+                    size: new AMap.Size(40, 40),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_r.png',
+                    imageSize: new AMap.Size(40, 40)
+                }),
+                title: school.name,
+                offset: new AMap.Pixel(-20, -40)
+            });
+            
+            const schoolLabel = new AMap.Text({
+                position: school.center,
+                text: school.name,
+                style: {
+                    'padding': '4px 10px',
+                    'background-color': '#52c41a',
+                    'border': '1px solid #389e0d',
+                    'border-radius': '4px',
+                    'color': 'white',
+                    'font-size': '14px',
+                    'font-weight': 'bold'
+                },
+                offset: new AMap.Pixel(0, 15)
+            });
+            
+            // 9. 绘制连接线
+            const line = new AMap.Polyline({
+                path: [hometown.center, school.center],
+                strokeColor: "#ff4d4f",
+                strokeWeight: 3,
+                strokeStyle: "dashed",
+                strokeOpacity: 0.8
+            });
+            
+            // 10. 创建学校缓冲区（圆形面要素）
+            const buffer = new AMap.Circle({
+                center: school.center,
+                radius: 500, // 500米半径
+                fillColor: '#ffc107',
+                fillOpacity: 0.3,
+                strokeColor: '#faad14',
+                strokeWeight: 2,
+                strokeStyle: 'solid'
+            });
+            
+            // 11. 创建空间关系标记
+            const midpoint = [
+                (hometown.center[0] + school.center[0]) / 2,
+                (hometown.center[1] + school.center[1]) / 2
+            ];
+            
+            const spatialRelationMarker1 = new AMap.Marker({
+                position: midpoint,
+                icon: new AMap.Icon({
+                    size: new AMap.Size(30, 30),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_y.png',
+                    imageSize: new AMap.Size(30, 30)
+                }),
+                offset: new AMap.Pixel(-15, -15)
+            });
+            
+            const spatialRelationLabel1 = new AMap.Text({
+                position: midpoint,
+                text: '空间关系：分离与连接',
+                style: {
+                    'padding': '6px 12px',
+                    'background-color': 'rgba(255, 255, 255, 0.95)',
+                    'border': '2px solid #722ed1',
+                    'border-radius': '6px',
+                    'color': '#722ed1',
+                    'font-size': '12px',
+                    'font-weight': 'bold',
+                    'box-shadow': '0 2px 6px rgba(0,0,0,0.2)'
+                },
+                offset: new AMap.Pixel(0, 30)
+            });
+            
+            // 12. 添加所有要素到地图
+            map.add([
+                hometownMarker, hometownLabel,
+                schoolMarker, schoolLabel,
+                line, buffer,
+                spatialRelationMarker1, spatialRelationLabel1
+            ]);
+            
+            // 13. 立即计算距离（代码不中断，会直接显示结果）
+            calculateDistance();
+            
+            // 14. 添加信息窗口
+            const infoWindow = new AMap.InfoWindow({
+                anchor: 'bottom-center',
+                offset: new AMap.Pixel(0, -10)
+            });
+            
+            // 家乡标记点击事件
+            hometownMarker.on('click', function() {
+                infoWindow.setContent(`
+                    <div style="padding: 10px; min-width: 200px;">
+                        <h4 style="margin: 0 0 8px 0; color: #1890ff;">${hometown.name}</h4>
+                        <p style="margin: 5px 0;">${hometown.intro}</p>
+                        <p style="margin: 5px 0; color: #666;">坐标：${hometown.center[0].toFixed(6)}, ${hometown.center[1].toFixed(6)}</p>
+                    </div>
+                `);
+                infoWindow.open(map, hometownMarker.getPosition());
+            });
+            
+            // 学校标记点击事件
+            schoolMarker.on('click', function() {
+                infoWindow.setContent(`
+                    <div style="padding: 10px; min-width: 200px;">
+                        <h4 style="margin: 0 0 8px 0; color: #52c41a;">${school.name}</h4>
+                        <p style="margin: 5px 0;">${school.intro}</p>
+                        <p style="margin: 5px 0; color: #666;">坐标：${school.center[0].toFixed(6)}, ${school.center[1].toFixed(6)}</p>
+                        <p style="margin: 5px 0; color: #666;">缓冲区半径：500米</p>
+                    </div>
+                `);
+                infoWindow.open(map, schoolMarker.getPosition());
+            });
+            
+            // 15. 自动调整地图视野显示所有要素
+            map.setFitView();
+            
+            // 16. 添加动画效果：闪烁显示连接线
+            let dashOffset = 0;
+            function animateLine() {
+                dashOffset -= 1;
+                line.setOptions({
+                    lineDash: [10, 5],
+                    dashOffset: dashOffset
+                });
+                requestAnimationFrame(animateLine);
+            }
+            animateLine();
+        });
+    </script>
+</body>
+</html>

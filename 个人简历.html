@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN"> 
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人简历 - 韦东峰</title> <!-- 补充标题，体现姓名 -->
+
+    <style>
+        /* 全局样式重置，提升美观度 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5; /* 页面背景色 */
+            padding: 20px 0;
+        }
+
+        /* 简历标题样式 */
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 20px;
+            letter-spacing: 5px; /* 字间距，更美观 */
+        }
+
+        /* 简历容器，居中+白色背景+阴影 */
+        .resume-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* 表格样式优化 */
+        table {
+            margin: 0 auto;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            color: #333;
+        }
+
+        th, td { /* 统一表头和单元格样式，原代码只用了th，错误 */
+            border: 1px solid #ddd;
+            padding: 10px; /* 内边距，避免内容挤在一起 */
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* 表头样式区分 */
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            width: auto; /* 取消固定宽度，自适应内容 */
+        }
+
+        /* 行高统一 */
+        .tr1 {
+            height: 40px;
+        }
+
+        /* 头像单元格样式 */
+        .avatar-cell {
+            vertical-align: top;
+            padding: 5px;
+        }
+
+        /* 头像占位样式（可替换为真实图片） */
+        .avatar {
+            width: 100px;
+            height: 130px;
+            border: 1px solid #ddd;
+            margin: 0 auto;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="resume-container"> <!-- 新增容器，优化布局 -->
+        <h2>个 人 简 历</h2>
+
+        <table>
+            <!-- 第一行：姓名、性别、出生年月 + 头像 -->
+            <tr>
+                <th>姓 名</th>
+                <td>韦东峰</td> 
+                <th>性 别</th>
+                <td>男</td>
+                <th>出生年月</th>
+                <td>2005年3月</td>
+                <td rowspan="3" class="avatar-cell">
+                <!-- 本地图片：src写图片文件名即可 -->
+                <img src="D:\测绘程序设计\Image_1729748658004.jpg" alt="个人头像" style="width: 100px; height: 130px; object-fit: cover; border-radius: 4px;">
+            </td>
+            </tr>
+
+            <!-- 第二行：籍贯、民族、计算机水平 -->
+            <tr>
+                <th>籍 贯</th>
+                <td>贵州三都</td>
+                <th>民 族</th>
+                <td>水族</td>
+                <th>计算机水平</th>
+                <td>全国计算机二级</td>
+                <!-- 移除多余的第七列，因为头像已经合并了3行 -->
+            </tr>
+
+            <!-- 第三行：政治面貌、身高、月薪要求 -->
+            <tr>
+                <th>政治面貌</th>
+                <td>群众</td>
+                <th>身 高</th>
+                <td>169cm</td>
+                <th>月薪要求</th>
+                <td>3000元/月</td>
+                <!-- 移除多余的第七列 -->
+            </tr>
+
+            <!-- 第四行：所学专业、学历、求职类型 -->
+            <tr>
+                <th>所学专业</th>
+                <td>测绘工程</td>
+                <th>学 历</th>
+                <td>本科</td>
+                <th>求职类型</th>
+                <td colspan="2">全职</td> <!-- 合并2列，匹配列数 -->
+            </tr>
+
+            <!-- 第五行：家庭住址、兴趣特长 -->
+            <tr>
+                <th>家庭住址</th>
+                <td colspan="3">贵州省黔南州三都水族自治县周覃镇</td> <!-- 合并3列，更合理 -->
+                <th>兴趣特长</th>
+                <td colspan="2">绘画、品茗、地理信息系统操作</td>
+            </tr>
+
+            <!-- 第六行：现住址、联系电话 -->
+            <tr>
+                <th rowspan="2">现住址</th>
+                <td colspan="3" rowspan="2">云南省昆明市盘龙区西南林业大学学生宿舍</td> <!-- 合并3列+2行 -->
+                <th>联系电话</th>
+                <td colspan="2">13708547650</td>
+            </tr>
+
+            <!-- 第七行：QQ号 -->
+            <tr>
+                <th>QQ号</th>
+                <td colspan="2">2245641654</td> <!-- 修正colspan数量，匹配列数 -->
+            </tr>
+
+            <!-- 第八行：教育背景标题 -->
+            <tr class="tr1">
+                <th rowspan="3">教育背景</th>
+                <td colspan="6">2023.09 - 至今 西南林业大学 测绘工程专业 本科</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">主修课程：地理信息系统、测绘学基础、遥感原理与应用、地图制图学</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">学业成绩：一般</td>
+            </tr>
+
+            <!-- 第九行：个人能力及专长 -->
+            <tr class="tr1">
+                <th rowspan="3">个人能力及专长</th>
+                <td colspan="6">1. 熟练使用ArcGIS、QGIS等GIS软件，掌握高德/百度地图API的基础应用；</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">2. 掌握HTML/CSS/JavaScript基础，能独立开发简单的网页和电子地图应用；</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">3. 熟悉全站仪、GNSS接收机等测绘仪器的操作，具备野外测绘实操能力；</td>
+            </tr>
+
+            <!-- 第十行：工作/实践经验 -->
+            <tr class="tr1">
+                <th rowspan="3">实践经验</th>
+                <td colspan="6">2024.12 昆明市江城区 实习</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">工作内容：参与城市地籍测绘项目，协助处理GIS数据，制作测绘成果图；</td>
+            </tr>
+            <tr class="tr1">
+                <td colspan="6">实习成果：完成XX区域1:500比例尺地形图的绘制；</td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>
